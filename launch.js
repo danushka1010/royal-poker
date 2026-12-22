@@ -8,9 +8,39 @@ canvas.style.touchAction='none';
 canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 canvas.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
 const full=el('full');
-if(!document.fullscreenEnabled) full.hidden=true;
-full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){full.hidden=true}};
-document.addEventListener('fullscreenchange',()=>{full.title=full.ariaLabel=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран'});
+const inFullScreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function reflectMode(){
+  full.title=full.ariaLabel=inFullScreen()?'Выйти из полноэкранного режима':'На весь экран';
+  if(phase==='done')canvas.focus({preventScroll:true});
+}
+const hint=el('screenHint');
+let hintTimer;
+function hintFull(){
+  hint.hidden=false;
+  clearTimeout(hintTimer);hintTimer=setTimeout(()=>{hint.hidden=true},8500);
+}
+function switchScreen(){
+  hint.hidden=true;
+  try{
+    const root=document.documentElement,exit=inFullScreen();
+    const toggle=exit?(document.exitFullscreen||document.webkitExitFullscreen):(root.requestFullscreen||root.webkitRequestFullscreen);
+    if(!toggle){hintFull();return}
+    const result=toggle.call(exit?document:root);
+    if(result?.catch)result.catch(hintFull);
+  }catch{hintFull()}
+}
+window.royalFullscreen=switchScreen;
+full.onclick=switchScreen;
+el('retryScreen').onclick=switchScreen;
+el('closeScreenHint').onclick=()=>{hint.hidden=true;if(phase==='done')canvas.focus()};
+document.addEventListener('fullscreenchange',reflectMode);
+document.addEventListener('webkitfullscreenchange',reflectMode);
+window.addEventListener('keydown',event=>{
+  if(event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='Enter'||event.code==='NumpadEnter')){
+    event.preventDefault();event.stopImmediatePropagation();
+    if(!event.repeat)switchScreen();
+  }
+},true);
 window.royalAsset=async name=>{
   if(!Object.prototype.hasOwnProperty.call(files,name))return fetch(name);
   const r=await fetch(files[name]);

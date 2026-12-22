@@ -93,6 +93,21 @@
     if(room!==r)return;
     if(d.closed){clearTimeout(r.timer);room=null;packet({t:'closed'});return}
     r.change=d.change;r.seq=d.seq;
+    if(d.state)r.you=d.state.you;
+    // Do not overwrite the immediate local pose with a reply sent before the click.
+    if(Array.isArray(d.raised)){
+      if(r.wanted!==null&&r.wanted===d.raised[r.you])r.wanted=null;
+      d.raised.forEach((on,seat)=>{
+        const held=seat===r.you&&r.wanted!==null?r.wanted:on;
+        if(d.state){
+          const p=d.state.players[seat];
+          if(p?.name)p.finger=held;
+        }else if(r.raised[seat]!==held){
+          packet({t:'gesture',seat,kind:8,on:held});
+        }
+        r.raised[seat]=held;
+      });
+    }
     if(d.state){
       const g=d.state.game;
       if(g?.hand!==r.hand||!g||g.phase!=='play'||g.reveal||g.seats[d.state.you].folded){
@@ -108,13 +123,16 @@
       }
     }else if(r.looking){r.looking=false;packet({t:'peek',seat:r.other,on:false});}
     if(d.state)r.other=1-d.state.you;
-    for(const evt of d.events||[])packet(evt);
+    for(const evt of d.events||[]){
+      if(evt.t==='gesture'&&evt.kind===8&&d.raised)continue;
+      packet(evt);
+    }
     if(d.notice&&d.notice!=='cooldown')packet({t:'notice',text:messages[d.notice]||messages.server});
   }
   async function pump(r){
     if(room!==r||r.busy)return;
     r.busy=true;
-    const action=r.queue.shift();
+    const action=r.queue.shift()||(r.wanted===null?undefined:{t:'gesture',kind:8,on:r.wanted});
     const pose=r.dirty?{...r.pose}:undefined;
     r.dirty=false;
     try{
@@ -130,7 +148,7 @@
       if(action||r.failures===3)packet({t:'notice',text:why(e)});
     }finally{
       r.busy=false;
-      if(room===r)schedule(r,r.failures?Math.min(r.failures*800,6000):r.queue.length?0:r.dirty?48:document.hidden?2200:r.inGame?460:880);
+      if(room===r)schedule(r,r.failures?Math.min(r.failures*800,6000):r.queue.length||r.wanted!==null?0:r.dirty?48:document.hidden?2200:r.inGame?460:880);
     }
   }
   async function openRoom(raw){
@@ -143,7 +161,7 @@
       }
       if(d.closed){packet({t:'closed'});return;}
       const r=room={code:d.code,change:-1,hand:0,seq:0,queue:[],pose:{yaw:0,pitch:0,looking:false},dirty:false,
-        lastStamp:0,looking:false,failures:0,inGame:false,busy:false};
+        lastStamp:0,looking:false,raised:[false,false],wanted:null,you:-1,failures:0,inGame:false,busy:false};
       if(join)history.replaceState(null,'',location.pathname+location.search);
       accept(r,d);schedule(r,500);
     }catch(e){if(mine===generation)packet({t:'join_failed',text:why(e)})}
@@ -155,6 +173,11 @@
       if(action.t==='pose'){r.pose.yaw=action.yaw;r.pose.pitch=action.pitch;}
       else r.pose.looking=!!action.on;
       r.dirty=true;schedule(r,r.queue.length?0:25);return;
+    }
+    if(action.t==='gesture'&&action.kind===8){
+      r.wanted=!!action.on;
+      r.raised[r.you]=r.wanted;
+      schedule(r,0);return;
     }
     if(r.queue.length<10)r.queue.push(action);
     schedule(r,0);

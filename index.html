@@ -78,10 +78,14 @@ footer{bottom:2vh;font-size:12px}
 @media(max-height:800px){.desc{margin:.68rem 0}main{padding:24px 0 45px}#loginForm{gap:8px}.crown{width:39px}h1{font-size:76px}#loginForm input{padding-block:10px}}
 @media(max-height:710px){footer{display:none}main{padding:17px 0}#loginForm{gap:7px}#loginForm label{font-size:13px}.desc{font-size:12px}.crown{width:34px}h1{font-size:64px}}
 @media(max-height:570px){.brand,.desc{display:none}main{margin-left:auto;margin-right:auto}#status{background:linear-gradient(#031210d9,#031210ee),url(club.webp) center/cover}}
+#screenHint{position:fixed;z-index:10;top:1.3rem;left:50%;transform:translateX(-50%);width:min(90vw,540px);border-radius:10px;background:#071514fa;border:1px solid #c8aa70;color:#f2e9d3;font-size:14px;line-height:1.45;padding:14px 18px;box-shadow:0 8px 36px #0007;text-align:center}
+#screenHint button{border-radius:6px;border:1px solid #dfc79661;background:#20342f;color:#f7e7c5;margin:10px 4px 0;padding:7px 14px}
+#screenHint #retryScreen{background:var(--gold);color:var(--ink)}
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Игровой стол Royal Poker">Для игры нужен WebGL 2.</canvas>
+<aside hidden id="screenHint" role="status">Браузер не разрешил переключить экран. Нажми кнопку ниже или выбери полноэкранный режим в меню браузера.<br><button id="retryScreen" type="button">Полный экран</button><button id="closeScreenHint" type="button">Закрыть</button></aside>
 <section id="status" aria-label="Запуск игры">
 <button id="full" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M4 9V4h5M15 4h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
 <main>
@@ -106,8 +110,8 @@ footer{bottom:2vh;font-size:12px}
 </main>
 <footer><span>Только виртуальные фишки &nbsp;·&nbsp; Без денежных ставок</span><a href="licenses/CREDITS.md" target="_blank" rel="noopener">Авторы и лицензии</a></footer>
 </section>
-<script src="build.js?v=140"></script>
+<script src="build.js?v=141"></script>
 <script src="index.js"></script>
-<script src="launch.js?v=140"></script>
-<script src="accounts.js?v=140"></script>
+<script src="launch.js?v=141"></script>
+<script src="accounts.js?v=141"></script>
 </body></html>
