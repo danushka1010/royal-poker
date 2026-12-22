@@ -4,6 +4,9 @@ const canvas=el('canvas'), play=el('play'), cover=el('status'), progress=el('pro
 const tip=el('tip'), step=el('step'), amount=el('amount'), meter=el('meter');
 let phase='idle', engine;
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.style.touchAction='none';
+canvas.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+canvas.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
 const full=el('full');
 if(!document.fullscreenEnabled) full.hidden=true;
 full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){full.hidden=true}};
