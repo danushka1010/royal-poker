@@ -29,6 +29,7 @@ window.royalReady=()=>{
 };
 function fail(reason){
   phase='error';
+  el("loginForm").hidden=true;
   cover.style.opacity='1';cover.hidden=false;progress.hidden=true;play.hidden=false;
   play.querySelector('span').textContent='Перезагрузить';
   tip.textContent=reason.message||String(reason);
@@ -50,7 +51,7 @@ play.onclick=async()=>{
     if(!('DecompressionStream' in window))throw new Error('Откройте игру в свежей версии Chrome, Edge или Firefox.');
     const missing=Engine.getMissingFeatures({threads:false});
     if(missing.length)throw new Error('Для игры включите аппаратное ускорение и WebGL 2. '+missing.join(' '));
-    phase='loading';play.hidden=true;progress.hidden=false;tip.textContent='Чтобы начать без сервера, выберите «Игра с ботами».';
+    phase='loading';el('loginForm').hidden=true;play.hidden=true;progress.hidden=false;tip.textContent='Загружаем карты, персонажей и залы.';
     config.canvas=canvas;
     config.onProgress=update;
     config.onExit=()=>fail('Сеанс завершён.');

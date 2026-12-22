@@ -49,6 +49,35 @@ kbd{font:500 12px Body,sans-serif;display:inline-block;min-width:24px;color:#f5d
 @media(max-width:770px) and (orientation:portrait){#status{background:linear-gradient(0deg,#041513 13%,#030e0fce 48%,#0712125c 97%),url(club.webp) 55% 50%/cover}main{margin:auto;width:min(90%,380px)}#help{gap:10px}footer{font-size:11px}#tip{max-width:285px}}
 @media(max-height:580px){main{margin-top:1rem;margin-bottom:1rem}.crown{width:38px}h1{font-size:69px}#help{display:none}.desc{margin:1rem 0;font-size:12px}#tip{font-size:12px;margin:.75rem 0 0}#play{min-height:46px}footer{font-size:11px;bottom:2vh}}
 @media(max-height:365px){footer,.crown,#help{display:none}#status{align-items:flex-start}}
+main{margin-block:auto;padding-block:52px 62px}
+#status{align-items:stretch}
+.crown{width:clamp(43px,4vw,68px)}
+h1{font-size:clamp(78px,7vw,111px)}
+.desc{margin:1.1rem 0 1.35rem;font-size:14px}
+#loginForm{width:min(100%,350px);display:flex;flex-direction:column;gap:12px;text-align:left}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:2px;border-bottom:1px solid #edd09d38}
+.modes button{border:none;color:#b3c3b9;background:none;padding:10px 2px;border-bottom:2px solid transparent}
+.modes button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+#loginForm label{display:grid;gap:5px;font-size:14px;color:#e5e4d8}
+#loginForm input{font:500 16px Body,Arial,sans-serif;line-height:1.25;min-width:0;width:100%;border:1px solid #c7ba9966;border-radius:7px;color:#fff6e1;background:#081918e0;padding:12px 14px}
+#loginForm input::placeholder{color:#96a7a0;font-size:14px}
+#loginForm input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#loginForm .gold,#guest{width:100%;border-radius:7px;min-height:50px;border:1px solid #ead3a374;transition:filter .15s}
+#loginForm .gold{margin-top:4px;color:#11211b;background:linear-gradient(112deg,#e3bc7c,#f2d598 56%,#e6c484);font-weight:700}
+#guest{background:#0b201eb5;border-color:#e3d7ba52;color:#eee4ca;min-height:43px;font-size:14px}
+#loginForm button:hover{filter:brightness(1.16)}
+#loginForm button:disabled{opacity:.58;cursor:progress}
+#entryError{font-size:14px;color:#ffc0a6;text-align:center;overflow-wrap:anywhere}
+#entryError:empty{display:none}
+#registrationNote,#invitation{font-size:13px;line-height:1.45;color:#c5cfc4;text-align:center;margin:0}
+#invitation{color:var(--gold);font-size:15px}
+#tip{font-size:12px;margin-top:12px}
+#help{display:none}
+footer{bottom:2vh;font-size:12px}
+@media(max-width:780px){main{padding:34px 0 64px;margin:auto;width:min(92%,376px)}#full{top:1rem;right:1rem;padding:7px}footer{position:fixed;bottom:0;left:0;right:0;background:#03110ff2;padding:8px 16px;font-size:11px}#status{background:linear-gradient(0deg,#041513f7 18%,#041413dc 53%,#04100fc2 100%),url(club.webp) 54% 46%/cover}}
+@media(max-height:800px){.desc{margin:.68rem 0}main{padding:24px 0 45px}#loginForm{gap:8px}.crown{width:39px}h1{font-size:76px}#loginForm input{padding-block:10px}}
+@media(max-height:710px){footer{display:none}main{padding:17px 0}#loginForm{gap:7px}#loginForm label{font-size:13px}.desc{font-size:12px}.crown{width:34px}h1{font-size:64px}}
+@media(max-height:570px){.brand,.desc{display:none}main{margin-left:auto;margin-right:auto}#status{background:linear-gradient(#031210d9,#031210ee),url(club.webp) center/cover}}
 </style>
 </head>
 <body>
@@ -58,15 +87,27 @@ kbd{font:500 12px Body,sans-serif;display:inline-block;min-width:24px;color:#f5d
 <main>
 <div class="brand"><img src="crown.svg" class="crown" alt=""><h1>ROYAL<span>POKER</span></h1></div>
 <div class="desc">Техасский холдем &nbsp;·&nbsp; 2–9 игроков &nbsp;·&nbsp; 8 залов</div>
-<button id="play"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1v16l12-8Z"/></svg><span>Играть в браузере</span></button>
+<form id="loginForm" method="post" autocomplete="on">
+<div class="modes"><button type="button" aria-pressed="true" id="loginMode">Вход</button><button type="button" aria-pressed="false" id="registerMode">Регистрация</button></div>
+<p id="invitation" hidden></p>
+<label>Игровой логин<input name="username" id="nick" placeholder="От 3 до 16 символов" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="16"></label>
+<label>Пароль<input type="password" id="pass" autocomplete="current-password" placeholder="Минимум 8 символов" minlength="8" maxlength="128" required></label>
+<label hidden id="repeatLabel">Повтори пароль<input type="password" id="repeat" autocomplete="new-password" maxlength="128" disabled></label>
+<p id="registrationNote" hidden>Логин будет виден за столом и в рейтинге. Используй отдельный пароль для игры.</p>
+<div id="entryError" role="alert"></div>
+<button type="submit" id="enterGame" class="gold">Войти и играть</button>
+<button type="button" id="guest">Играть гостем без рейтинга</button>
+</form>
+<button id="play" hidden><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1v16l12-8Z"/></svg><span>Играть в браузере</span></button>
 <div id="progress" role="status" hidden><div class="bar"><span id="step">Загружаем игру</span><span id="amount"></span></div><div class="track"><div id="meter"></div></div></div>
-<div id="tip" aria-live="polite">Первый запуск · около 88 МБ<br>Для игры с ботами регистрация не нужна</div>
+<div id="tip" aria-live="polite">Первый запуск · около 88 МБ</div>
 <div id="help"><span><kbd>V</kbd> Вид из окна</span><span><kbd>P</kbd> Погода</span><span><kbd>C</kbd> Камера</span></div>
 <noscript>Включите JavaScript, чтобы запустить игру.</noscript>
 </main>
 <footer><span>Только виртуальные фишки &nbsp;·&nbsp; Без денежных ставок</span><a href="licenses/CREDITS.md" target="_blank" rel="noopener">Авторы и лицензии</a></footer>
 </section>
-<script src="build.js?v=130"></script>
+<script src="build.js?v=140"></script>
 <script src="index.js"></script>
-<script src="launch.js?v=130"></script>
+<script src="launch.js?v=140"></script>
+<script src="accounts.js?v=140"></script>
 </body></html>
